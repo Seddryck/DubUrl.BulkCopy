@@ -1,0 +1,84 @@
+name: Candidate DubUrl.BulkCopy unit tests
+on:
+  workflow_call:
+    inputs:
+      bulkcopy-ref:
+        type: string
+        required: true
+      core-ref:
+        type: string
+        required: true
+      provider-ref:
+        type: string
+        required: false
+        default: a6e673ee39c8148f25d5daa42a736993d0d7d1a8
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { framework: net8.0, sdk: 8.0.416 }
+          - { framework: net9.0, sdk: 9.0.308 }
+          - { framework: net10.0, sdk: 10.0.401 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: Seddryck/DubUrl.BulkCopy
+          ref: ${{ inputs.bulkcopy-ref || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        if: (inputs.core-ref != '' || vars.ENABLE_NUGET_PUBLISHING != 'true')
+        with:
+          repository: Seddryck/DubUrl
+          ref: ${{ inputs.core-ref || '5e7aacf9db9590bba4a29007f4a20956dd7c5a9b' }}
+          path: .qa-core
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+      - uses: actions/setup-dotnet@v6
+        if: (inputs.core-ref != '' || vars.ENABLE_NUGET_PUBLISHING != 'true') && matrix.framework != 'net10.0'
+        with:
+          dotnet-version: 10.0.401
+      - name: Prepare Core candidate
+        if: (inputs.core-ref != '' || vars.ENABLE_NUGET_PUBLISHING != 'true')
+        shell: pwsh
+        run: ./build/Prepare-CoreCandidate.ps1 -CoreRoot .qa-core -RepositoryRoot (Get-Location) -Version 0.89.0
+      - uses: actions/checkout@v7
+        with:
+          repository: Seddryck/DubUrl.Providers
+          ref: ${{ inputs.provider-ref || 'a6e673ee39c8148f25d5daa42a736993d0d7d1a8' }}
+          path: .qa-providers
+          persist-credentials: false
+      - name: Prepare BulkCopy for provider fixture projects
+        shell: pwsh
+        run: |
+          $feed = Join-Path $env:GITHUB_WORKSPACE 'artifacts/core-feed'
+          dotnet pack DubUrl.BulkCopy/DubUrl.BulkCopy.csproj -c Release -p:Version=0.89.0 -p:DubUrlVersion=0.89.0 -o $feed --nologo
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Test-Path NuGet.Config) {
+            [xml] $config = Get-Content NuGet.Config -Raw
+            $mapping = $config.SelectSingleNode("//packageSource[@key='candidate']")
+            $entry = $config.CreateElement('package')
+            $entry.SetAttribute('pattern', 'DubUrl.BulkCopy')
+            $mapping.AppendChild($entry) | Out-Null
+            $config.Save((Join-Path $env:GITHUB_WORKSPACE 'NuGet.Config'))
+          } else {
+            $escapedFeed = [Security.SecurityElement]::Escape($feed)
+            "<configuration><packageSources><clear/><add key='candidate' value='$escapedFeed'/><add key='nuget.org' value='https://api.nuget.org/v3/index.json'/></packageSources><packageSourceMapping><packageSource key='candidate'><package pattern='DubUrl.BulkCopy'/></packageSource><packageSource key='nuget.org'><package pattern='*'/></packageSource></packageSourceMapping></configuration>" | Set-Content NuGet.Config
+          }
+      - name: Test
+        shell: pwsh
+        run: |
+          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.89.0 -c Release -f ${{ matrix.framework }} -p:Version=0.90.0-candidate --logger trx --results-directory artifacts/results
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bulkcopy-test-${{ matrix.framework }}
+          path: artifacts/results
+          if-no-files-found: error
