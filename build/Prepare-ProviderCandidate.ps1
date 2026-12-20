@@ -66,7 +66,7 @@ if (!(Get-ChildItem -LiteralPath $schemaFeed -Filter 'DubUrl.Schema.*.nupkg' -Fi
 $bulkCopyProject = Join-Path $workspace '.qa-bulkcopy/DubUrl.BulkCopy/DubUrl.BulkCopy.csproj'
 dotnet restore $bulkCopyProject --configfile (Join-Path $workspace 'NuGet.Config') "-p:DubUrlVersion=$version" --nologo
 if ($LASTEXITCODE) { throw 'BulkCopy candidate restore failed.' }
-dotnet pack $bulkCopyProject --no-restore -c Release "-p:Version=$version" "-p:DubUrlVersion=$version" -o $feed --nologo
+dotnet pack $bulkCopyProject --no-restore -c Release "-p:Version=$version" "-p:DubUrlVersion=$version" -p:PackageIcon= -o $feed --nologo
 if ($LASTEXITCODE -or !(Test-Path (Join-Path $feed "DubUrl.BulkCopy.$version.nupkg"))) { throw 'BulkCopy candidate pack failed.' }
 $qaProject = Join-Path $workspace $env:QA_PROVIDER_PROJECT
 if (!(Test-Path -LiteralPath $qaProject)) {
