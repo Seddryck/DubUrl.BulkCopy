@@ -11,7 +11,7 @@ on:
       provider-ref:
         type: string
         required: false
-        default: a6e673ee39c8148f25d5daa42a736993d0d7d1a8
+        default: f87c83552957bff46d8f75236294c3c14d2c7657
 permissions:
   contents: read
 jobs:
@@ -34,7 +34,7 @@ jobs:
         if: (inputs.core-ref != '' || vars.ENABLE_NUGET_PUBLISHING != 'true')
         with:
           repository: Seddryck/DubUrl
-          ref: ${{ inputs.core-ref || '5e7aacf9db9590bba4a29007f4a20956dd7c5a9b' }}
+          ref: ${{ inputs.core-ref || 'c05a57d7b67e436ecbafcf62e5682370df4ce991' }}
           path: .qa-core
           persist-credentials: false
       - uses: actions/setup-dotnet@v6
@@ -47,18 +47,18 @@ jobs:
       - name: Prepare Core candidate
         if: (inputs.core-ref != '' || vars.ENABLE_NUGET_PUBLISHING != 'true')
         shell: pwsh
-        run: ./build/Prepare-CoreCandidate.ps1 -CoreRoot .qa-core -RepositoryRoot (Get-Location) -Version 0.89.0
+        run: ./build/Prepare-CoreCandidate.ps1 -CoreRoot .qa-core -RepositoryRoot (Get-Location) -Version 0.91.0
       - uses: actions/checkout@v7
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: ${{ inputs.provider-ref || 'a6e673ee39c8148f25d5daa42a736993d0d7d1a8' }}
+          ref: ${{ inputs.provider-ref || 'f87c83552957bff46d8f75236294c3c14d2c7657' }}
           path: .qa-providers
           persist-credentials: false
       - name: Prepare BulkCopy for provider fixture projects
         shell: pwsh
         run: |
           $feed = Join-Path $env:GITHUB_WORKSPACE 'artifacts/core-feed'
-          dotnet pack DubUrl.BulkCopy/DubUrl.BulkCopy.csproj -c Release -p:Version=0.89.0 -p:DubUrlVersion=0.89.0 -o $feed --nologo
+          dotnet pack DubUrl.BulkCopy/DubUrl.BulkCopy.csproj -c Release -p:Version=0.91.0 -p:DubUrlVersion=0.91.0 -o $feed --nologo
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (Test-Path NuGet.Config) {
             [xml] $config = Get-Content NuGet.Config -Raw
@@ -74,7 +74,7 @@ jobs:
       - name: Test
         shell: pwsh
         run: |
-          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.89.0 -p:DubUrlBulkCopyVersion=0.89.0 -c Release -f ${{ matrix.framework }} -p:Version=0.90.0-candidate --logger trx --results-directory artifacts/results
+          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.91.0 -p:DubUrlBulkCopyVersion=0.91.0 -c Release -f ${{ matrix.framework }} -p:Version=0.91.0 --logger trx --results-directory artifacts/results
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()

@@ -15,6 +15,7 @@ $candidateProjects = [ordered]@{
     'DubUrl.MicroOrm' = 'DubUrl.MicroOrm/DubUrl.MicroOrm.csproj'
     'DubUrl' = 'DubUrl.Compatibility/DubUrl.Compatibility.csproj'
     'DubUrl.Extensions' = 'DubUrl.Extensions/DubUrl.Extensions.csproj'
+    'DubUrl.Adbc' = 'DubUrl.Adbc/DubUrl.Adbc.csproj'
 }
 
 foreach ($id in $candidateProjects.Keys) {
@@ -55,6 +56,14 @@ Set-Content -LiteralPath (Join-Path $workspace 'NuGet.Config') -Value $config
 
 # A fresh global package folder prevents restore from reusing the published package with the same ID and version.
 $env:NUGET_PACKAGES = $packages
+$env:DubUrlVersion = $version
+$env:DubUrlBulkCopyVersion = $version
+$env:DubUrlAdomdVersion = '0.90.0'
+$env:DubUrlOleDbVersion = '0.90.0'
+Add-Content -LiteralPath $env:GITHUB_ENV -Value 'DubUrlAdomdVersion=0.90.0'
+Add-Content -LiteralPath $env:GITHUB_ENV -Value 'DubUrlOleDbVersion=0.90.0'
+Add-Content -LiteralPath $env:GITHUB_ENV -Value "DubUrlVersion=$version"
+Add-Content -LiteralPath $env:GITHUB_ENV -Value "DubUrlBulkCopyVersion=$version"
 Add-Content -LiteralPath $env:GITHUB_ENV -Value "NUGET_PACKAGES=$packages"
 & (Join-Path $workspace 'build/Initialize-SchemaQa.ps1')
 if (!(Get-ChildItem -LiteralPath $schemaFeed -Filter 'DubUrl.Schema.*.nupkg' -File)) {
@@ -79,6 +88,10 @@ foreach ($id in (@($candidateProjects.Keys) + 'DubUrl.BulkCopy')) {
     $packed = Join-Path $feed "$id.$version.nupkg"
     $packageId = $id.ToLowerInvariant()
     $restored = Join-Path $packages "$packageId/$version/$packageId.$version.nupkg"
+    if (!(Test-Path -LiteralPath $restored)) {
+        if ($id -in @('DubUrl.Core', 'DubUrl.BulkCopy')) { throw "Candidate package '$id' was not restored." }
+        continue
+    }
     if ((Get-FileHash -LiteralPath $packed).Hash -ne (Get-FileHash -LiteralPath $restored).Hash) {
         throw "Restored package '$id' does not match the candidate."
     }

@@ -13,6 +13,7 @@ $projects = [ordered]@{
     'DubUrl.MicroOrm' = 'DubUrl.MicroOrm/DubUrl.MicroOrm.csproj'
     'DubUrl' = 'DubUrl.Compatibility/DubUrl.Compatibility.csproj'
     'DubUrl.Extensions' = 'DubUrl.Extensions/DubUrl.Extensions.csproj'
+    'DubUrl.Adbc' = 'DubUrl.Adbc/DubUrl.Adbc.csproj'
 }
 foreach ($id in $projects.Keys) {
     dotnet pack (Join-Path $CoreRoot $projects[$id]) -c Release "-p:Version=$Version" -p:ContinuousIntegrationBuild=true -o $feed --nologo

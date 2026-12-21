@@ -24,9 +24,9 @@
 	<PropertyGroup>
 		<!-- CI supplies the independent package version. Core dependency is overridable for compatibility runs. -->
         <Version Condition="'$(Version)' == ''">0.90.0</Version>
-        <DubUrlProviderVersion Condition="'$(DubUrlProviderVersion)' == ''">0.60.0</DubUrlProviderVersion>
+        <DubUrlProviderVersion Condition="'$(DubUrlProviderVersion)' == ''">0.80.0</DubUrlProviderVersion>
         <SqlClientVersion>7.1.2</SqlClientVersion>
-        <DubUrlVersion Condition="'$(DubUrlVersion)' == ''">0.89.0</DubUrlVersion>
+        <DubUrlVersion Condition="'$(DubUrlVersion)' == ''">0.91.0</DubUrlVersion>
 		<Authors>Cédric L. Charlier</Authors>
 		<Owners>Seddryck</Owners>
 		<Company>nbiguity</Company>
