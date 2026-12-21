@@ -95,7 +95,7 @@ jobs:
       - name: Test
         shell: pwsh
         run: |
-          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.89.0 -c Release -f ${{ matrix.framework }} -p:Version=${{ needs.version.outputs.semver }} --logger trx --results-directory artifacts/results
+          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.89.0 -p:DubUrlBulkCopyVersion=0.89.0 -c Release -f ${{ matrix.framework }} -p:Version=${{ needs.version.outputs.semver }} --logger trx --results-directory artifacts/results
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()
