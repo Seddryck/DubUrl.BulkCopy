@@ -16,7 +16,7 @@ $projects = [ordered]@{
     'DubUrl.Adbc' = 'DubUrl.Adbc/DubUrl.Adbc.csproj'
 }
 foreach ($id in $projects.Keys) {
-    dotnet pack (Join-Path $CoreRoot $projects[$id]) -c Release "-p:Version=$Version" -p:ContinuousIntegrationBuild=true -o $feed --nologo
+    dotnet pack (Join-Path $CoreRoot $projects[$id]) -c Release "-p:Version=$Version" -p:PackageIcon= -p:ContinuousIntegrationBuild=true -o $feed --nologo
     if ($LASTEXITCODE -or !(Test-Path (Join-Path $feed "$id.$Version.nupkg"))) { throw "Packing $id failed." }
 }
 $mapping = ($projects.Keys | ForEach-Object { '      <package pattern="{0}" />' -f $_ }) -join [Environment]::NewLine
