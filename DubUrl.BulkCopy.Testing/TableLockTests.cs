@@ -46,9 +46,11 @@ public sealed class TableLockTests
     private static ConnectionUrl CreateConnection(IBulkCopyProvider provider)
     {
         var resolved = new ResolvedConnection("", Mock.Of<IDialect>(), Mock.Of<IConnectivity>(),
-            Mock.Of<IParametrizer>(), Mock.Of<DbProviderFactory>()) { BulkCopyProvider = provider };
+            Mock.Of<IParametrizer>(), Mock.Of<DbProviderFactory>());
         var registry = new Mock<ISchemeRegistry>();
         registry.Setup(x => x.Resolve(It.IsAny<DubUrl.Parsing.ConnectionUri>())).Returns(resolved);
+        BulkCopyCapability? capability = new(provider);
+        registry.Setup(x => x.TryGetCapability(It.IsAny<DubUrl.Parsing.SchemeKey>(), out capability)).Returns(true);
         return new ConnectionUrl("test://host", registry.Object);
     }
 

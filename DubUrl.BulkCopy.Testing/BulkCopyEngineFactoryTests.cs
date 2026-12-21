@@ -99,21 +99,21 @@ public class BulkCopyEngineFactoryTests
     }
 
     [Test]
-    public void ExistingEngineType_IsForwardedToCore()
+    public void ExistingEngineType_IsOwnedByBulkCopy()
     {
         var forwarded = Type.GetType("DubUrl.BulkCopy.IBulkCopyEngine, DubUrl.BulkCopy", throwOnError: true);
 
         Assert.Multiple(() =>
         {
             Assert.That(forwarded, Is.SameAs(typeof(IBulkCopyEngine)));
-            Assert.That(forwarded!.Assembly, Is.SameAs(typeof(IDialect).Assembly));
+            Assert.That(forwarded!.Assembly, Is.SameAs(typeof(BulkCopyEngineFactory).Assembly));
         });
     }
 
     [Test]
     public void FacadeCoreAndProviders_DoNotIntroduceMandatoryBulkDriverDependencies()
     {
-        Assembly[] assemblies = [typeof(BulkCopyEngineFactory).Assembly, typeof(IBulkCopyEngine).Assembly,
+        Assembly[] assemblies = [typeof(BulkCopyEngineFactory).Assembly, typeof(ConnectionUrl).Assembly,
             typeof(DuckDbDialect).Assembly, typeof(TSqlDialect).Assembly];
 
         Assert.Multiple(() =>
@@ -126,7 +126,7 @@ public class BulkCopyEngineFactoryTests
                 Assert.That(references, Does.Not.Contain("DuckDB.NET.Bindings"), assembly.FullName);
                 Assert.That(references, Does.Not.Contain("Microsoft.Data.SqlClient"), assembly.FullName);
                 Assert.That(references, Does.Not.Contain("Npgsql"), assembly.FullName);
-                if (assembly != typeof(BulkCopyEngineFactory).Assembly)
+                if (assembly == typeof(ConnectionUrl).Assembly)
                     Assert.That(references, Does.Not.Contain("DubUrl.BulkCopy"), assembly.FullName);
             }
         });
@@ -136,7 +136,11 @@ public class BulkCopyEngineFactoryTests
         : ConnectionUrl("test://localhost/db", Mock.Of<ISchemeRegistry>())
     {
         public override IDialect Dialect => dialect;
-        public override IBulkCopyProvider? BulkCopyProvider => bulkCopyProvider;
+        public override bool TryGetCapability<TCapability>(out TCapability? capability) where TCapability : class
+        {
+            capability = bulkCopyProvider is null ? null : new BulkCopyCapability(bulkCopyProvider) as TCapability;
+            return capability is not null;
+        }
         public override IDbConnection Open() => open?.Invoke() ?? throw new InvalidOperationException("No database should be opened.");
     }
 

@@ -18,7 +18,9 @@ public class LazyBulkCopyProviderTests
         var provider = new LazyBulkCopyProvider("Optional.Adapter", typeof(TestAdapter).FullName!);
         var registry = new Mock<ISchemeRegistry>();
         registry.Setup(x => x.Resolve(It.IsAny<ConnectionUri>())).Returns(
-            new ResolvedConnection("unused", null!, null!, null!, DuckDBClientFactory.Instance) { BulkCopyProvider = provider });
+            new ResolvedConnection("unused", null!, null!, null!, DuckDBClientFactory.Instance));
+        BulkCopyCapability? capability = new(provider);
+        registry.Setup(x => x.TryGetCapability(It.IsAny<SchemeKey>(), out capability)).Returns(true);
         var url = new ConnectionUrl("stub://localhost/db", registry.Object);
         var scope = new Mock<IDisposable>();
         var dependencies = new Mock<IBulkCopyDependencyResolver>(MockBehavior.Strict);

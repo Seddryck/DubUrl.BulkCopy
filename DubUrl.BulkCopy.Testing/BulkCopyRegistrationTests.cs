@@ -31,8 +31,9 @@ public class BulkCopyRegistrationTests
         Assert.Multiple(() =>
         {
             Assert.That(native.Dialect, Is.SameAs(transport.Dialect));
-            Assert.That(native.BulkCopyProvider, Is.SameAs(provider));
-            Assert.That(transport.BulkCopyProvider, Is.Null);
+            Assert.That(native.TryGetCapability<BulkCopyCapability>(out var capability), Is.True);
+            Assert.That(capability!.Provider, Is.SameAs(provider));
+            Assert.That(transport.TryGetCapability<BulkCopyCapability>(out _), Is.False);
             Assert.Throws<NotSupportedException>(() => new BulkCopyEngineFactory().Create(transport));
         });
         var engine = Mock.Of<IBulkCopyEngine>();
@@ -50,7 +51,7 @@ public class BulkCopyRegistrationTests
             context => new DuckdbMapper(context.ConnectionStringBuilder, context.Dialect, context.Parametrizer, "")));
         var url = new ConnectionUrl("duck://memory", builder.Build());
 
-        Assert.That(url.BulkCopyProvider, Is.Null);
+        Assert.That(url.TryGetCapability<BulkCopyCapability>(out _), Is.False);
         Assert.Throws<NotSupportedException>(() => new BulkCopyEngineFactory().Create(url));
     }
 
@@ -62,8 +63,9 @@ public class BulkCopyRegistrationTests
         var native = registrations.Single(x => x.ProviderInvariantName ==
             (mapperType == typeof(DuckdbMapper) ? "DuckDB.NET.Data" : "Microsoft.Data.SqlClient"));
 
-        Assert.That(native.BulkCopyProvider, Is.TypeOf<LazyBulkCopyProvider>());
-        Assert.That(((LazyBulkCopyProvider)native.BulkCopyProvider!).AssemblyName, Is.EqualTo(adapterAssembly));
+        Assert.That(native.TryGetCapability<BulkCopyCapability>(out var capability), Is.True);
+        Assert.That(capability!.Provider, Is.TypeOf<LazyBulkCopyProvider>());
+        Assert.That(((LazyBulkCopyProvider)capability.Provider).AssemblyName, Is.EqualTo(adapterAssembly));
     }
 
     [Test]
@@ -72,7 +74,8 @@ public class BulkCopyRegistrationTests
         var registrations = Capture(catalog => ConnectorFixture.Create().Register(catalog));
         var registration = registrations.Single();
 
-        Assert.That(registration.BulkCopyProvider, Is.TypeOf<LazyBulkCopyProvider>());
+        Assert.That(registration.TryGetCapability<BulkCopyCapability>(out var capability), Is.True);
+        Assert.That(capability!.Provider, Is.TypeOf<LazyBulkCopyProvider>());
         var builder = new ProviderCatalogBuilder();
         builder.AddProvider(registration);
         var url = new ConnectionUrl("duck://memory", builder.Build());
@@ -96,8 +99,10 @@ public class BulkCopyRegistrationTests
         var mapper = new Mock<IMapper>();
         mapper.Setup(x => x.GetDialect()).Returns(dialect);
         mapper.Setup(x => x.GetConnectionString()).Returns("unused");
-        return new ProviderRegistration(alias, [alias], alias, () => DuckDBClientFactory.Instance, dialect,
-            () => new PositionalParametrizer(), _ => mapper.Object) { BulkCopyProvider = provider };
+        var registration = new ProviderRegistration(alias, [alias], alias, () => DuckDBClientFactory.Instance, dialect,
+            () => new PositionalParametrizer(), _ => mapper.Object);
+        if (provider is not null) registration.WithCapabilities(new BulkCopyCapability(provider));
+        return registration;
     }
 
     private static List<ProviderRegistration> Capture(Action<IProviderCatalogBuilder> register)
