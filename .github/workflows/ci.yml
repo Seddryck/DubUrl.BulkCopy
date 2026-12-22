@@ -13,7 +13,7 @@ on:
       provider-ref:
         required: false
         type: string
-        default: bae333cbd2fcf1ac34bfe97a17c797e1444045db
+        default: 8b24920a59525e45fcb722c0b9234e98830ea784
       core-ref:
         required: true
         type: string
@@ -72,7 +72,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: ${{ inputs.provider-ref || 'bae333cbd2fcf1ac34bfe97a17c797e1444045db' }}
+          ref: ${{ inputs.provider-ref || '8b24920a59525e45fcb722c0b9234e98830ea784' }}
           path: .qa-providers
           persist-credentials: false
       - name: Prepare BulkCopy for provider fixture projects

@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: bae333cbd2fcf1ac34bfe97a17c797e1444045db
+          ref: 8b24920a59525e45fcb722c0b9234e98830ea784
           persist-credentials: false
       - name: Check out Core candidate
         uses: actions/checkout@v7
@@ -64,12 +64,7 @@ jobs:
       - name: Run provider QA
         shell: pwsh
         run: ./QA/DubUrl.QA/MsSqlServer/deploy-mssqlserver-test-env.ps1 -force -config Release -frameworks @('net8.0', 'net9.0', 'net10.0')
-      - name: Run live Core batch test
-        shell: pwsh
-        run: >-
-          ./.qa-core/.github/scripts/Invoke-ProviderBatchQa.ps1
-          -Provider mssqlserver
-          -Frameworks @('net8.0', 'net9.0', 'net10.0')
+      # Core ADO.NET batching uses the tested Core QA archive in DubUrl CI.
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
