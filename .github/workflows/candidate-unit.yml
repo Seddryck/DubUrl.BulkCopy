@@ -11,7 +11,7 @@ on:
       provider-ref:
         type: string
         required: false
-        default: f87c83552957bff46d8f75236294c3c14d2c7657
+        default: bae333cbd2fcf1ac34bfe97a17c797e1444045db
 permissions:
   contents: read
 jobs:
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: ${{ inputs.provider-ref || 'f87c83552957bff46d8f75236294c3c14d2c7657' }}
+          ref: ${{ inputs.provider-ref || 'bae333cbd2fcf1ac34bfe97a17c797e1444045db' }}
           path: .qa-providers
           persist-credentials: false
       - name: Prepare BulkCopy for provider fixture projects
