@@ -56,7 +56,7 @@ jobs:
       - name: Prepare QA packages against Core and BulkCopy candidates
         shell: pwsh
         env:
-          QA_CORE_VERSION: '0.91.0'
+          QA_CORE_VERSION: '0.91.1'
           QA_PROVIDER_PROJECT: Providers/DuckDb/DubUrl.Provider.DuckDb.QA/DubUrl.Provider.DuckDb.QA.csproj
         run: ./.qa-bulkcopy/build/Prepare-ProviderCandidate.ps1
       - name: Run provider QA

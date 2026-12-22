@@ -51,7 +51,7 @@ jobs:
       - name: Prepare QA packages against Core and BulkCopy candidates
         shell: pwsh
         env:
-          QA_CORE_VERSION: '0.91.0'
+          QA_CORE_VERSION: '0.91.1'
           QA_PROVIDER_PROJECT: Providers/SqlServer/DubUrl.Provider.MsSqlServer.QA/DubUrl.Provider.MsSqlServer.QA.csproj
         run: ./.qa-bulkcopy/build/Prepare-ProviderCandidate.ps1
       - name: Install SQL Server ODBC driver
