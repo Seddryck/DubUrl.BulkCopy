@@ -19,7 +19,7 @@ public sealed class LoadFromFilesTests
         connection.LoadFromFiles("schema.orders", "/data/orders", "PARQUET");
 
         loader.Verify(x => x.Load(connection, "schema.orders", "/data/orders", "PARQUET"), Times.Once);
-        Assert.That(connection.TryGetCapability<IBulkCopyProvider>(out _), Is.False);
+        Assert.That(connection.TryGetCapability<BulkCopyCapability>(out _), Is.False);
     }
 
     [Test]
@@ -45,8 +45,9 @@ public sealed class LoadFromFilesTests
     private static ConnectionUrl CreateConnection(FileLoadCapability? capability = null, IBulkCopyProvider? bulkCopyProvider = null)
     {
         var registration = new ProviderRegistration("Test", ["test"], "Test", Mock.Of<DbProviderFactory>,
-            Mock.Of<IDialect>(), Mock.Of<IParametrizer>, _ => throw new InvalidOperationException("Unexpected mapper creation."))
-        { BulkCopyProvider = bulkCopyProvider };
+            Mock.Of<IDialect>(), Mock.Of<IParametrizer>, _ => throw new InvalidOperationException("Unexpected mapper creation."));
+        if (bulkCopyProvider is not null)
+            registration.WithCapabilities(new BulkCopyCapability(bulkCopyProvider));
         if (capability is not null)
             registration.WithCapabilities(capability);
 

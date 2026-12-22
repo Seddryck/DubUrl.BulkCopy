@@ -17,7 +17,8 @@ public class BulkCopyEngineFactory
     public virtual IBulkCopyEngine Create(ConnectionUrl connectionUrl)
     {
         ArgumentNullException.ThrowIfNull(connectionUrl, nameof(connectionUrl));
-        return connectionUrl.BulkCopyProvider?.Create(connectionUrl, dependencies)
-            ?? throw new NotSupportedException("Bulk copy is not supported by the selected provider/connector registration.");
+        if (!connectionUrl.TryGetCapability<BulkCopyCapability>(out var capability) || capability is null)
+            throw new NotSupportedException("Bulk copy is not supported by the selected provider/connector registration.");
+        return capability.Provider.Create(connectionUrl, dependencies);
     }
 }

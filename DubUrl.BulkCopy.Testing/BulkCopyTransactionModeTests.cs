@@ -22,7 +22,7 @@ public sealed class BulkCopyTransactionModeTests
             new BulkCopyOptions { TransactionMode = mode, BatchSize = batchSize }));
 
         Assert.That(error!.ParamName, Is.EqualTo(parameter));
-        url.VerifyGet(x => x.BulkCopyProvider, Times.Never);
+        url.Verify(x => x.TryGetCapability<BulkCopyCapability>(out It.Ref<BulkCopyCapability?>.IsAny), Times.Never);
         reader.VerifyNoOtherCalls();
     }
 
