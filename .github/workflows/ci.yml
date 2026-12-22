@@ -55,7 +55,7 @@ jobs:
         if: (inputs.core-ref != '' || github.event_name == 'pull_request' || vars.ENABLE_NUGET_PUBLISHING != 'true')
         with:
           repository: Seddryck/DubUrl
-          ref: ${{ inputs.core-ref || 'c05a57d7b67e436ecbafcf62e5682370df4ce991' }}
+          ref: ${{ inputs.core-ref || '066c648176c07b5ef4e6fcb11d2316ba556e0065' }}
           path: .qa-core
           persist-credentials: false
       - uses: actions/setup-dotnet@v6

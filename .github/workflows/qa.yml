@@ -12,9 +12,9 @@ jobs:
     uses: ./.github/workflows/qa-duckdb.yml
     with:
       bulkcopy-ref: ${{ github.sha }}
-      core-ref: c05a57d7b67e436ecbafcf62e5682370df4ce991
+      core-ref: 066c648176c07b5ef4e6fcb11d2316ba556e0065
   sqlserver:
     uses: ./.github/workflows/qa-mssqlserver.yml
     with:
       bulkcopy-ref: ${{ github.sha }}
-      core-ref: c05a57d7b67e436ecbafcf62e5682370df4ce991
+      core-ref: 066c648176c07b5ef4e6fcb11d2316ba556e0065
