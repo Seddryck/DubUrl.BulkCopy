@@ -13,7 +13,7 @@ on:
       provider-ref:
         required: false
         type: string
-        default: 8b24920a59525e45fcb722c0b9234e98830ea784
+        default: 359696b9ba1b5a1220e8fd6358a2ddc112c74445
       core-ref:
         required: true
         type: string
@@ -55,7 +55,7 @@ jobs:
         if: (inputs.core-ref != '' || github.event_name == 'pull_request' || vars.ENABLE_NUGET_PUBLISHING != 'true')
         with:
           repository: Seddryck/DubUrl
-          ref: ${{ inputs.core-ref || 'b34ed2311f547d615726862e262131bd6582ec25' }}
+          ref: ${{ inputs.core-ref || '16edb76b5ada4640f751be21baa679a0d3ad573f' }}
           path: .qa-core
           persist-credentials: false
       - uses: actions/setup-dotnet@v6
@@ -68,18 +68,18 @@ jobs:
       - name: Prepare Core candidate
         if: (inputs.core-ref != '' || github.event_name == 'pull_request' || vars.ENABLE_NUGET_PUBLISHING != 'true')
         shell: pwsh
-        run: ./build/Prepare-CoreCandidate.ps1 -CoreRoot .qa-core -RepositoryRoot (Get-Location) -Version 0.91.1
+        run: ./build/Prepare-CoreCandidate.ps1 -CoreRoot .qa-core -RepositoryRoot (Get-Location) -Version 0.93.0
       - uses: actions/checkout@v7
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: ${{ inputs.provider-ref || '8b24920a59525e45fcb722c0b9234e98830ea784' }}
+          ref: ${{ inputs.provider-ref || '359696b9ba1b5a1220e8fd6358a2ddc112c74445' }}
           path: .qa-providers
           persist-credentials: false
       - name: Prepare BulkCopy for provider fixture projects
         shell: pwsh
         run: |
           $feed = Join-Path $env:GITHUB_WORKSPACE 'artifacts/core-feed'
-          dotnet pack DubUrl.BulkCopy/DubUrl.BulkCopy.csproj -c Release -p:Version=${{ needs.version.outputs.semver }} -p:DubUrlVersion=0.91.1 -o $feed --nologo
+          dotnet pack DubUrl.BulkCopy/DubUrl.BulkCopy.csproj -c Release -p:Version=${{ needs.version.outputs.semver }} -p:DubUrlVersion=0.93.0 -o $feed --nologo
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (Test-Path NuGet.Config) {
             [xml] $config = Get-Content NuGet.Config -Raw
@@ -95,7 +95,7 @@ jobs:
       - name: Test
         shell: pwsh
         run: |
-          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.91.1 -p:DubUrlBulkCopyVersion=${{ needs.version.outputs.semver }} -c Release -f ${{ matrix.framework }} -p:Version=${{ needs.version.outputs.semver }} --logger trx --results-directory artifacts/results
+          dotnet test DubUrl.BulkCopy.Testing/DubUrl.BulkCopy.Testing.csproj -p:ProviderSourceRoot="$env:GITHUB_WORKSPACE/.qa-providers" -p:DubUrlVersion=0.93.0 -p:DubUrlBulkCopyVersion=${{ needs.version.outputs.semver }} -c Release -f ${{ matrix.framework }} -p:Version=${{ needs.version.outputs.semver }} --logger trx --results-directory artifacts/results
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()
